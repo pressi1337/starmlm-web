@@ -5,7 +5,7 @@ import { Play, Users, TrendingUp, Award, Download } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import banner from '@/assets/starbanner.png';
 import bgBanner from '@/assets/starup_bg.png';
-import apkFile from '@/assets/StarupWorld.apk';
+import apkFile from '@/assets/StarupWorldV3.apk';
 
 export default function WelcomePage() {
   return (
