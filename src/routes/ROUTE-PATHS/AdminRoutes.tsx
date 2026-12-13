@@ -70,9 +70,6 @@ const ProductPrices = Loadable(
 const Policies = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/Policies/Policies"))
 );
-const PaymentGateway = Loadable(
-  lazy(() => import("@/app/Panel/ADMIN/PaymentGateway/PaymentGateway"))
-);
 const BillTemplate = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/BillTemplate/BillTemplate"))
 );
@@ -230,12 +227,6 @@ const AdminRoutes = {
     {
       path: "product-prices",
       element: <SuperOnly><ProductPrices /></SuperOnly>,
-    },
-    {
-      // Omniware (Federal Bank) config + live test payments. The gateway
-      // return lands back here with ?order_id=.
-      path: "payment-gateway",
-      element: <SuperOnly><PaymentGateway /></SuperOnly>,
     },
     {
       path: "bill-template",
