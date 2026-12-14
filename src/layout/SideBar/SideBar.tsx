@@ -144,6 +144,13 @@ const Sidebar = ({
           color: "from-emerald-500 to-green-600",
         });
         baseItems.push({
+          id: "payment-test",
+          label: "Payment Test",
+          path: "/portal/admin/payment-test",
+          icon: CreditCard,
+          color: "from-indigo-500 to-blue-600",
+        });
+        baseItems.push({
           id: "bill-template",
           label: "Bill Template",
           path: "/portal/admin/bill-template",

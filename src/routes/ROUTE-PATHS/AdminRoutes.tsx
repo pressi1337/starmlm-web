@@ -70,6 +70,9 @@ const ProductPrices = Loadable(
 const Policies = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/Policies/Policies"))
 );
+const PaymentTest = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/PaymentTest/PaymentTest"))
+);
 const BillTemplate = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/BillTemplate/BillTemplate"))
 );
@@ -227,6 +230,12 @@ const AdminRoutes = {
     {
       path: "product-prices",
       element: <SuperOnly><ProductPrices /></SuperOnly>,
+    },
+    {
+      // Omniware gateway test. The gateway return lands back here with
+      // ?order_id=...&result=... (verified server-side).
+      path: "payment-test",
+      element: <SuperOnly><PaymentTest /></SuperOnly>,
     },
     {
       path: "bill-template",

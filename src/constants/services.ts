@@ -96,6 +96,10 @@ export const SERVICE: any = {
     // Product price master — one price + MRP per promoter level.
     PRODUCT_PRICES: "product-prices",
     PRODUCT_PRICES_UPSERT: "product-prices/upsert",
+    // Payment gateway test page (Omniware) — super-admin only, nothing stored.
+    PAYMENT_TEST_CONFIG: "payment-test/config",
+    PAYMENT_TEST_INITIATE: "payment-test/initiate",
+    PAYMENT_TEST_STATUS: "payment-test/status",
     BILL_TEMPLATE: "bill-template",
     BILL_TEMPLATE_UPSERT: "bill-template/upsert",
     TERMS_AND_CONDITIONS: "terms-and-conditions",
