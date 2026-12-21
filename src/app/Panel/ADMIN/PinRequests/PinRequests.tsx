@@ -454,9 +454,9 @@ export default function PROMOTIONVIDEOS() {
       <div className="mb-8">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Pin Requests</h1>
+            <h1 className="text-3xl font-bold text-gray-900">Product Pack Requests</h1>
             <p className="mt-2 text-gray-600">
-              Manage user level upgrade requests and pin generation
+              Promoters' product pack requests — terms, payments, refunds and activation pins
             </p>
           </div>
           <button
@@ -464,7 +464,7 @@ export default function PROMOTIONVIDEOS() {
               exportPinRequests({
                 query: filter,
                 exports: true,
-                downloadFilename: "pin_requests.xlsx",
+                downloadFilename: "product_pack_requests.xlsx",
               })
             }
             disabled={exportLoading}
