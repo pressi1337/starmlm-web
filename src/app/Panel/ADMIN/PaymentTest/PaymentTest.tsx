@@ -34,7 +34,7 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 const initialForm = {
-  amount: "10",
+  amount: "2", // lowest amount the live merchant account accepts
   name: "",
   email: "",
   phone: "",
