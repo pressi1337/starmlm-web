@@ -83,6 +83,13 @@ const OfflinePaymentForm = ({
         </div>
       ) : null}
 
+      {request?.payment_choice === "CASH" ? (
+        // The promoter chose cash in the app — it can only be recorded as cash.
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Paid by: <b>Cash</b>
+          <div className="text-xs text-amber-800 mt-0.5">The promoter chose to pay in cash at the office.</div>
+        </div>
+      ) : (
       <SelectInput
         label="Paid by"
         name="payment_mode"
@@ -92,6 +99,7 @@ const OfflinePaymentForm = ({
         onChange={handleChange}
         error={{ payment_mode: shown("payment_mode") }}
       />
+      )}
 
       <InputText
         label="Reference (receipt no., UTR, cheque no.)"

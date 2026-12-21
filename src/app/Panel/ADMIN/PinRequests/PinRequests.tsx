@@ -198,6 +198,13 @@ export default function PROMOTIONVIDEOS() {
               <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-800">
                 <CircleX className="w-3 h-3 mr-1" /> Unpaid
               </span>
+              {row?.payment_choice === "CASH" && (
+                <div className="mt-1">
+                  <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">
+                    <Banknote className="w-3 h-3 mr-1" /> Chose: Cash
+                  </span>
+                </div>
+              )}
               {row?.plan_amount ? (
                 <div className="text-xs text-gray-500 mt-1">
                   Due {Lib.formatAmount(row.plan_amount)}
