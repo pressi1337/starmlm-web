@@ -57,6 +57,37 @@ const FILTER_FIELD = {
     label: "Joined To",
   },
 
+  PAYMENT_STATUS: {
+    type: "select_input",
+    name: "status",
+    options: [
+      { value: "1", label: "Paid" },
+      { value: "0", label: "Processing / not completed" },
+      { value: "2", label: "Failed" },
+      { value: "3", label: "Cancelled" },
+      { value: "4", label: "Refunded" },
+    ],
+    label: "Select Status",
+  },
+  PAYMENT_METHOD: {
+    type: "select_input",
+    name: "method",
+    options: [
+      { value: "online", label: "Online" },
+      { value: "offline", label: "Cash / offline" },
+    ],
+    label: "Select Method",
+  },
+  FROM_DATE_PAYMENT: {
+    type: "date",
+    name: "fromdate",
+    label: "Date From",
+  },
+  TO_DATE_PAYMENT: {
+    type: "date",
+    name: "todate",
+    label: "Date To",
+  },
   FROM_DATE_PIN: {
     type: "date",
     name: "fromdate",

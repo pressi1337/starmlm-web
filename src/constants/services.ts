@@ -53,6 +53,9 @@ export const SERVICE: any = {
     // Refund a paid request before its pin is activated (full amount, same
     // mode it was paid). Cancels the pin.
     PLAN_PAYMENT_REFUND: "promoter-payment/refund",
+    // Admin Payments page — every product pack payment, all promoters.
+    ADMIN_PAYMENTS: "promoter-payments",
+    EXPORT_ADMIN_PAYMENTS: "promoter-payments/export/excel",
     REJECT_REQUEST: "pin-rejected",
     GET_PIN_REQUESTS: "user-promoters/list",
     ACTIVATE_PIN: "activate-pin",
@@ -102,10 +105,6 @@ export const SERVICE: any = {
     // Product price master — one price + MRP per promoter level.
     PRODUCT_PRICES: "product-prices",
     PRODUCT_PRICES_UPSERT: "product-prices/upsert",
-    // Payment gateway test page (Omniware) — super-admin only, nothing stored.
-    PAYMENT_TEST_CONFIG: "payment-test/config",
-    PAYMENT_TEST_INITIATE: "payment-test/initiate",
-    PAYMENT_TEST_STATUS: "payment-test/status",
     BILL_TEMPLATE: "bill-template",
     BILL_TEMPLATE_UPSERT: "bill-template/upsert",
     TERMS_AND_CONDITIONS: "terms-and-conditions",

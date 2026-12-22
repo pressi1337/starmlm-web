@@ -122,6 +122,13 @@ const Sidebar = ({
           icon: Pin,
           color: "from-teal-500 to-cyan-600",
         });
+        baseItems.push({
+          id: "payments",
+          label: "Payments",
+          path: "/portal/admin/payments",
+          icon: ReceiptIndianRupee,
+          color: "from-green-500 to-emerald-600",
+        });
       }
       if (can("plan_product")) {
         baseItems.push({
@@ -142,13 +149,6 @@ const Sidebar = ({
           path: "/portal/admin/product-prices",
           icon: IndianRupee,
           color: "from-emerald-500 to-green-600",
-        });
-        baseItems.push({
-          id: "payment-test",
-          label: "Payment Test",
-          path: "/portal/admin/payment-test",
-          icon: CreditCard,
-          color: "from-indigo-500 to-blue-600",
         });
         baseItems.push({
           id: "bill-template",
