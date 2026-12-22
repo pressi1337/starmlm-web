@@ -193,6 +193,22 @@ export default function PROMOTIONVIDEOS() {
                 <div className="text-[11px] text-gray-400 font-mono">{row.payment.order_id}</div>
               )}
             </>
+          ) : row?.is_part_paid ? (
+            // Paid online in parts — pin comes with the last part.
+            <>
+              <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                <Clock className="w-3 h-3 mr-1" /> Part paid
+              </span>
+              <div className="text-xs text-gray-700 mt-1">
+                {Lib.formatAmount(row?.paid_amount ?? 0)} of {Lib.formatAmount(row?.plan_amount ?? 0)}
+                <span className="ml-1 text-[11px] text-gray-500">
+                  ({row?.parts_count} part{row?.parts_count === 1 ? "" : "s"}, online)
+                </span>
+              </div>
+              <div className="text-[11px] text-blue-700">
+                Balance {Lib.formatAmount(row?.balance ?? 0)}
+              </div>
+            </>
           ) : (
             <>
               <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-800">
@@ -272,6 +288,8 @@ export default function PROMOTIONVIDEOS() {
                   <Lock className="w-3 h-3 mr-1" />
                   Generate Pin
                 </span>
+                {/* Part-paid online: the balance is paid online too, never cash. */}
+                {!row?.is_part_paid && (
                 <button
                   className="whitespace-nowrap inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-full text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
                   onClick={() => handleRecordPayment(row)}
@@ -279,6 +297,7 @@ export default function PROMOTIONVIDEOS() {
                   <Banknote className="w-3 h-3 mr-1" />
                   Record Payment
                 </button>
+                )}
               </>
             )
           )}
@@ -294,7 +313,7 @@ export default function PROMOTIONVIDEOS() {
           )}
           {/* A paid request is refunded, never rejected (the server refuses). */}
           {![3, 4].includes(row?.user?.promoter_status) &&
-            row?.status === 0 && !row?.is_paid && (
+            row?.status === 0 && !row?.is_paid && !row?.is_part_paid && (
               <button
                 className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-full text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                 onClick={() => handleReject(row.id)}

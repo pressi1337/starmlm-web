@@ -82,7 +82,7 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
         </div>
 
         <div className="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3">
-          <div className="text-xs text-orange-800">Refund amount (full payment)</div>
+          <div className="text-xs text-orange-800">Refund amount (everything paid)</div>
           <div className="text-xl font-bold text-orange-900">
             ₹{Lib.formatAmount(payment?.amount ?? 0)}
           </div>
@@ -92,7 +92,9 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
           </div>
           <div className="text-xs text-orange-800 mt-1">
             {online
-              ? "First refund this payment in the Omniware merchant dashboard, then enter that refund's reference below."
+              ? (request?.parts_count ?? 1) > 1
+                ? `Paid online in ${request.parts_count} parts. Refund each of them in the Omniware merchant dashboard, then enter the refund reference(s) below.`
+                : "First refund this payment in the Omniware merchant dashboard, then enter that refund's reference below."
               : "Return the full amount in the same mode it was paid. Part refunds are not accepted."}
           </div>
         </div>
