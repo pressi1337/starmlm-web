@@ -217,8 +217,13 @@ export default function PROMOTIONVIDEOS() {
               {row?.payment_choice === "CASH" && (
                 <div className="mt-1">
                   <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">
-                    <Banknote className="w-3 h-3 mr-1" /> Chose: Cash
+                    <Banknote className="w-3 h-3 mr-1" /> Cash request
                   </span>
+                  {row?.payment_choice_at && (
+                    <div className="text-[11px] text-amber-700 mt-0.5">
+                      {new Date(row.payment_choice_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                    </div>
+                  )}
                 </div>
               )}
               {row?.plan_amount ? (
