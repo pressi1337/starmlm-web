@@ -10,14 +10,16 @@ import {
   IndianRupee,
   Banknote,
   CreditCard,
+  RefreshCw,
 } from "lucide-react";
-import { useGetCall, useQueryParams } from "@/hooks";
+import { useActionCall, useGetCall, useQueryParams } from "@/hooks";
 import { SERVICE } from "@/constants/services";
 import DataTable from "@/components/DataTable";
 import FilterTab from "@/components/FilterTab";
 import CopyClipBoard from "@/components/CopyClip";
 import UIHelpers from "@/utils/UIhelper";
 import Lib from "@/utils/Lib";
+import toast from "react-hot-toast";
 
 /**
  * Payments — every product pack payment across all promoters: online
@@ -55,6 +57,19 @@ export default function Payments() {
     setQuery(filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
+
+  // Gateway refunds: ask Omniware whether the money has reached the customer.
+  const { Post: CheckRefund } = useActionCall(SERVICE.PLAN_PAYMENT_REFUND_STATUS);
+  const [checking, setChecking] = useState("");
+  const checkRefund = async (orderId: string) => {
+    setChecking(orderId);
+    const response = await CheckRefund({ order_id: orderId }, "");
+    setChecking("");
+    if (response) {
+      toast.success(response.message || "Refund status updated");
+      setQuery(filter);
+    }
+  };
 
   const Columns: any = [
     {
@@ -186,6 +201,31 @@ export default function Payments() {
                 {row.refund_mode === "GATEWAY" ? "via gateway" : MODE_LABEL[row.refund_mode] || row.refund_mode}
                 {row.refund_reference ? ` · ${row.refund_reference}` : ""}
               </div>
+              {row.gateway_refund_id && (
+                <div className="text-[11px] mt-0.5">
+                  <span
+                    className={
+                      /refunded/i.test(row.refund_status || "") ? "text-green-700 font-medium" : "text-amber-700"
+                    }
+                  >
+                    {row.refund_status && row.refund_status !== "initiated"
+                      ? row.refund_status
+                      : "Refund initiated with Omniware"}
+                  </span>
+                  <span className="text-gray-400"> · #{row.gateway_refund_id}</span>
+                  {!/refunded/i.test(row.refund_status || "") && (
+                    <button
+                      type="button"
+                      onClick={() => checkRefund(row.order_id)}
+                      disabled={checking === row.order_id}
+                      className="ml-2 inline-flex items-center text-indigo-700 hover:underline disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3 h-3 mr-0.5 ${checking === row.order_id ? "animate-spin" : ""}`} />
+                      Check status
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

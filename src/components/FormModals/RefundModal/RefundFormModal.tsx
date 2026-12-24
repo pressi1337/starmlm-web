@@ -13,9 +13,9 @@ import Lib from "@/utils/Lib";
  * the pin.
  *
  * Always the full amount, in the same mode it was paid: an online payment
- * goes back through the gateway (refund it in the Omniware merchant
- * dashboard first, then enter that refund's reference here); cash goes back
- * as cash, a bank transfer as a bank transfer. Recording the refund cancels
+ * is refunded through the Omniware Refund API straight from here (or, ticked
+ * "already refunded in the dashboard", just recorded with its reference);
+ * cash goes back as cash, a bank transfer as a bank transfer. Recording the refund cancels
  * the pin and returns the promoter to their previous level.
  *
  * A pack paid online in parts can instead have ONE part refunded, while the
@@ -44,7 +44,11 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
 
   const online = scope === "PART" || !payment?.is_offline;
   const mode = online ? "GATEWAY" : payment?.payment_mode;
-  const needsReference = mode !== "CASH";
+  // Online refunds go through the Omniware API unless the admin already did
+  // it in the dashboard and is only recording it.
+  const [manual, setManual] = useState(false);
+  const viaApi = online && !manual;
+  const needsReference = !viaApi && mode !== "CASH";
   const refundAmount = scope === "PART" ? part?.amount ?? 0 : payment?.amount ?? 0;
 
   const closeModal = useCallback(() => {
@@ -66,10 +70,17 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
       {
         user_promoter_id: request?.id,
         order_id: scope === "PART" ? part.order_id : undefined,
+        manual: online && manual ? true : undefined,
         reference: values.reference.trim() || undefined,
         note: values.note.trim() || undefined,
       },
-      scope === "PART" ? "Refund of this part recorded" : "Refund recorded — the pin has been cancelled"
+      viaApi
+        ? scope === "PART"
+          ? "Refund sent to Omniware for this part"
+          : "Refund sent to Omniware — the pin has been cancelled"
+        : scope === "PART"
+        ? "Refund of this part recorded"
+        : "Refund recorded — the pin has been cancelled"
     );
     if (response) {
       recoilApi();
@@ -175,16 +186,32 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
             <b>{online ? "Payment gateway (back to the card / UPI / bank used)" : MODE_LABEL[mode] || mode}</b>
           </div>
           <div className="text-xs text-orange-800 mt-1">
-            {scope === "PART"
-              ? "Refund this one payment in the Omniware merchant dashboard (search its order ID), then enter that refund's reference below."
+            {viaApi
+              ? "Omniware sends the money straight back to the card / UPI / bank it was paid from. It normally reaches the customer in 5–7 working days."
               : online
-              ? (request?.parts_count ?? 1) > 1
-                ? `Paid online in ${request.parts_count} parts. Refund each of them in the Omniware merchant dashboard, then enter the refund reference(s) below.`
-                : "First refund this payment in the Omniware merchant dashboard, then enter that refund's reference below."
+              ? "Record a refund you have already made in the Omniware merchant dashboard — enter that refund's reference."
               : "Return the full amount in the same mode it was paid. Part refunds are not accepted."}
           </div>
         </div>
 
+        {online && (
+          <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={manual}
+              onChange={(e) => setManual(e.target.checked)}
+            />
+            <span>
+              Already refunded in the Omniware dashboard — only record it
+              <span className="block text-[11px] text-gray-500">
+                Use this if the refund was done there, or if the refund API is not available.
+              </span>
+            </span>
+          </label>
+        )}
+
+        {!viaApi && (
         <InputText
           label={
             online
@@ -199,6 +226,7 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
           onChange={onChange}
           error={{ reference: fieldErrors.reference }}
         />
+        )}
 
         <InputTextArea
           label="Reason / note"
@@ -233,7 +261,7 @@ const RefundFormModal = ({ recoilApi = () => {}, request }: any) => {
             Cancel
           </button>
           <Btn
-            title="Confirm refund"
+            title={viaApi ? "Refund through Omniware" : "Confirm refund"}
             isLoading={loading}
             isDisable={missingRef || missingPart}
             onClick={onSubmit}
