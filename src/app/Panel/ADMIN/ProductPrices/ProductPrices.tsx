@@ -32,6 +32,7 @@ function packReference(row: any) {
   const salesTotal = Math.round(round2(taxable + gstHalf * 2));
   return {
     size,
+    taxable: rate > 0 ? taxable : null,
     salesTotal: rate > 0 ? salesTotal : null,
     mrpTotal: mrp > 0 ? round2(size * mrp) : null,
   };
@@ -90,9 +91,10 @@ export default function ProductPrices() {
           Product Price
         </h1>
         <p className="mt-2 text-gray-600">
-          Sales Price and MRP are per product. Every plan-product dispatch
-          bills sales price × quantity for that promoter's level, and the
-          invoice is built from it. Tax is fixed at 18% (9% CGST + 9% SGST).
+          Sales Price and MRP are per product. The Sales Price is without
+          tax: every plan-product dispatch bills sales price × quantity, then
+          adds 18% GST (9% CGST + 9% SGST) on top, and the invoice is built
+          from it.
         </p>
         <p className="mt-1 text-gray-600">
           <span className="font-medium text-gray-800">Total Pack Price</span>{" "}
@@ -130,7 +132,7 @@ export default function ProductPrices() {
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <th className="px-4 py-3">Promoter Level</th>
                 <th className="px-4 py-3">Product Name</th>
-                <th className="px-4 py-3">Sales Price / product (₹)</th>
+                <th className="px-4 py-3">Sales Price / product, excl. GST (₹)</th>
                 <th className="px-4 py-3">MRP / product (₹)</th>
                 <th className="px-4 py-3">Total Pack Price — full pack (₹)</th>
                 <th className="px-4 py-3 text-right">Action</th>
@@ -202,7 +204,10 @@ export default function ProductPrices() {
                         <div className="mt-1 text-[11px] leading-snug text-gray-500">
                           Pack = {ref.size} product{ref.size > 1 ? "s" : ""}
                           {ref.salesTotal !== null ? (
-                            <> · sales price total ₹{inr(ref.salesTotal)} (incl. GST)</>
+                            <>
+                              {" "}· sales price ₹{inr(ref.taxable)} + 18% GST = ₹
+                              {inr(ref.salesTotal)}
+                            </>
                           ) : null}
                           {ref.mrpTotal !== null ? (
                             <> · MRP total ₹{inr(ref.mrpTotal)}</>
