@@ -172,6 +172,7 @@ export default function FileUpload({
             )}
 
             <button
+              type="button"
               className="text-red-500 hover:text-red-700"
               onClick={() => clearFile(true)}
             >

@@ -3,6 +3,7 @@ import AuthRoutes from "./ROUTE-PATHS/AuthRoutes";
 import AdminRoutes from "./ROUTE-PATHS/AdminRoutes";
 import NormalUserRoutes from "./ROUTE-PATHS/NormalUserRoutes";
 import PolicyRoutes from "./ROUTE-PATHS/PolicyRoutes";
+import PartnerRoutes from "./ROUTE-PATHS/PartnerRoutes";
 import { useAuthRole } from "@/hooks/useAuthRole";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE } from "@/constants/others";
@@ -21,6 +22,9 @@ export default function AllRoutes(): React.ReactElement | null {
   // Policies are public and role-independent: a payment gateway reviewer
   // opens them signed out, a user opens them from inside the app.
   routes.push(...PolicyRoutes);
+
+  // Partner portal: separate login/token, independent of the admin role.
+  routes.push(PartnerRoutes);
 
   routes.push({
     path: "*",

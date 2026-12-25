@@ -33,6 +33,9 @@ import {
   ReceiptText,
   IndianRupee,
   SlidersHorizontal,
+  Store,
+  Wallet,
+  ShoppingCart,
 } from "lucide-react";
 import { ROLE } from "@/constants/others";
 import { Button } from "@/components/ui/button";
@@ -163,6 +166,29 @@ const Sidebar = ({
           path: "/portal/admin/app-settings",
           icon: SlidersHorizontal,
           color: "from-violet-500 to-purple-600",
+        });
+      }
+      if (can("partners")) {
+        baseItems.push({
+          id: "partners",
+          label: "Partners",
+          path: "/portal/admin/partners",
+          icon: Store,
+          color: "from-blue-500 to-indigo-600",
+        });
+        baseItems.push({
+          id: "partner-transactions",
+          label: "Partner Transactions",
+          path: "/portal/admin/partner-transactions",
+          icon: Wallet,
+          color: "from-sky-500 to-blue-600",
+        });
+        baseItems.push({
+          id: "continuity-purchases",
+          label: "Continuity Purchases",
+          path: "/portal/admin/continuity-purchases",
+          icon: ShoppingCart,
+          color: "from-orange-500 to-amber-600",
         });
       }
       if (can("personal_documents")) {

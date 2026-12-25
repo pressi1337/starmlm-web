@@ -24,6 +24,7 @@ export type AdminPermissions = {
   support_help: boolean;
   promotion_settings: boolean;
   withdraw_requests: boolean;
+  partners: boolean;
 };
 
 interface User {
@@ -58,6 +59,7 @@ const FULL_PERMISSIONS: AdminPermissions = {
   support_help: true,
   promotion_settings: true,
   withdraw_requests: true,
+  partners: true,
 };
 
 const NO_PERMISSIONS: AdminPermissions = {
@@ -71,6 +73,7 @@ const NO_PERMISSIONS: AdminPermissions = {
   support_help: false,
   promotion_settings: false,
   withdraw_requests: false,
+  partners: false,
 };
 
 // Normalize the permissions claim from the JWT into a strict boolean map.
@@ -93,6 +96,7 @@ const derivePermissions = (decoded: JwtPayload | null): AdminPermissions => {
     support_help: !!claim.support_help,
     promotion_settings: !!claim.promotion_settings,
     withdraw_requests: !!claim.withdraw_requests,
+    partners: !!claim.partners,
   };
 };
 

@@ -139,6 +139,31 @@ export const SERVICE: any = {
     ADMIN_BOX_UPDATE_QUANTITY: "admin-box-requests/update-quantity",
 
 
+    // Partners (admin; super-admin or sub-admin with can_partners). A
+    // recharge moves money into a partner wallet.
+    PARTNERS: "partners",
+    PARTNER_STATUS_UPDATE: "partners/status-update",
+    PARTNER_RECHARGE: "partners/recharge",
+    PARTNER_WALLET_ADJUSTMENT: "partners/wallet-adjustment",
+    PARTNER_TRANSACTIONS: "partner-wallet-transactions",
+    EXPORT_PARTNER_TRANSACTIONS: "partner-wallet-transactions/export/excel",
+    ADMIN_CONTINUITY_PURCHASES: "admin-continuity-purchases",
+    EXPORT_ADMIN_CONTINUITY_PURCHASES: "admin-continuity-purchases/export/excel",
+
+    // Partner portal (separate partnerjwt token — see src/app/PartnerPortal).
+    // Called through partnerApi, never through useGetCall/useActionCall,
+    // which carry the admin session cookie.
+    PARTNER_LOGIN: "partner/auth/login",
+    PARTNER_LOGOUT: "partner/logout",
+    PARTNER_ME: "partner/me",
+    PARTNER_CHANGE_PASSWORD: "partner/changepassword",
+    PARTNER_PRODUCTS: "partner/products",
+    PARTNER_PRODUCT_STATUS_UPDATE: "partner/products/status-update",
+    PARTNER_WALLET_TRANSACTIONS: "partner/wallet-transactions",
+    PARTNER_PURCHASES: "partner/continuity-purchases",
+    PARTNER_PURCHASE_APPROVE: "partner/continuity-purchases/approve",
+    PARTNER_PURCHASE_REJECT: "partner/continuity-purchases/reject",
+
     //Export
     EXPORT_EXCEL: 'withdraws/export/excel',
     EXPORT_WITHDRAW_FILTERED: 'withdraws/export/filtered/excel',

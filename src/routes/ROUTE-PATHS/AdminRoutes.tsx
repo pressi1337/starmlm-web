@@ -86,6 +86,16 @@ const BoxRequests = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/BoxRequests/BoxRequests"))
 );
 
+const Partners = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/Partners/Partners"))
+);
+const PartnerTransactions = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/Partners/PartnerTransactions"))
+);
+const ContinuityPurchases = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/Partners/ContinuityPurchases"))
+);
+
 // Sub-Admin (role=1) is allowed only on these pages; the rest are wrapped in
 // <RoleGuard allow={[ROLE.SUPER_ADMIN]}> so direct URL access bounces them.
 const SuperOnly = ({ children }) => (
@@ -252,6 +262,32 @@ const AdminRoutes = {
     {
       path: "terms-and-conditions",
       element: <SuperOnly><TermsAndConditions /></SuperOnly>,
+    },
+    // Partners module — super-admin or sub-admin with `partners` (backend
+    // subadmin.permission:partners). Moves money: wallet recharges.
+    {
+      path: "partners",
+      element: (
+        <PermissionGuard need="partners">
+          <Partners />
+        </PermissionGuard>
+      ),
+    },
+    {
+      path: "partner-transactions",
+      element: (
+        <PermissionGuard need="partners">
+          <PartnerTransactions />
+        </PermissionGuard>
+      ),
+    },
+    {
+      path: "continuity-purchases",
+      element: (
+        <PermissionGuard need="partners">
+          <ContinuityPurchases />
+        </PermissionGuard>
+      ),
     },
     {
       path: "suggestions",

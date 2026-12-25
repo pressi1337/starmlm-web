@@ -123,6 +123,65 @@ const FILTER_FIELD = {
     label: "Select Status",
   },
 
+  // Partners module. PARTNER_ID takes its options from the page
+  // (dynamicOptions.PARTNER_ID) because the partner list is fetched.
+  PARTNER_ID: {
+    type: "select_input",
+    name: "partner_id",
+    options: [],
+    label: "Select Partner",
+  },
+  PARTNER_MODE: {
+    type: "select_input",
+    name: "mode",
+    options: [
+      { value: "manual", label: "Manual (bill upload)" },
+      { value: "auto", label: "Auto (linked, e.g. Starpoint)" },
+    ],
+    label: "Select Mode",
+  },
+  PARTNER_TXN_TYPE: {
+    type: "select_input",
+    name: "type",
+    options: [
+      { value: "recharge", label: "Recharge" },
+      { value: "commission_debit", label: "Commission debit" },
+      { value: "commission_reversal", label: "Commission reversal" },
+      { value: "adjustment", label: "Adjustment" },
+      { value: "withdrawal", label: "Withdrawal" },
+    ],
+    label: "Select Type",
+  },
+  PARTNER_PURCHASE_STATUS: {
+    type: "select_input",
+    name: "status",
+    options: [
+      { value: "pending", label: "Pending" },
+      { value: "approved", label: "Approved" },
+      { value: "rejected", label: "Rejected" },
+    ],
+    label: "Select Status",
+  },
+  PARTNER_PURCHASE_SOURCE: {
+    type: "select_input",
+    name: "source",
+    options: [
+      { value: "app", label: "App (bill upload)" },
+      { value: "starpoint", label: "Starpoint (linked)" },
+    ],
+    label: "Select Source",
+  },
+  FROM_DATE_GENERIC: {
+    type: "date",
+    name: "fromdate",
+    label: "From",
+  },
+  TO_DATE_GENERIC: {
+    type: "date",
+    name: "todate",
+    label: "To",
+  },
+
   // Plan Product (box requests) — one independent range per lifecycle date,
   // so an admin can ask e.g. "sent last week but still not delivered".
   BOX_REQUESTED_FROM: {
@@ -166,7 +225,14 @@ const FILTER_FIELD = {
     label: "Not Received To",
   },
 };
-const FilterTab = ({ filter, setFilter, TABLE_FILTER }) => {
+const FilterTab = ({
+  filter,
+  setFilter,
+  TABLE_FILTER,
+  // Optional per-field options for selects whose choices are fetched
+  // (e.g. { PARTNER_ID: [{ value, label }] }).
+  dynamicOptions = {},
+}) => {
   const { defaultFilter } = useQueryParams();
   return (
     <div className="bg-white shadow-sm rounded-xl border border-gray-200 mb-6">
@@ -197,7 +263,9 @@ const FilterTab = ({ filter, setFilter, TABLE_FILTER }) => {
                       label={FILTER_FIELD[fields]?.label}
                       placeholder={FILTER_FIELD[fields]?.label}
                       value={filter?.filter}
-                      options={FILTER_FIELD[fields].options}
+                      options={
+                        dynamicOptions[fields] ?? FILTER_FIELD[fields].options
+                      }
                       onChange={(e: any) =>
                         setFilter((prv) => ({
                           ...prv,

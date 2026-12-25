@@ -146,6 +146,7 @@ export default function SubAdminManagement() {
               "Withdraw Request",
               Number(row?.can_withdraw_requests) === 1
             )}
+            {chip("Partners", Number(row?.can_partners) === 1)}
           </div>
         );
       },
