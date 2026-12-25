@@ -12,6 +12,31 @@ import Loader from "@/components/ui/Loader";
  * the value is copied onto the batch at dispatch. Editing a price therefore
  * affects future invoices only; already-issued ones keep what they charged.
  */
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const inr = (n: number) =>
+  n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Reference figures for a level's whole pack, from the per-product prices.
+ * Sales total mirrors InvoiceBuilder::money (qty x rate, +9% CGST +9% SGST,
+ * rounded to the rupee). Only a check for the admin: the pack price itself
+ * is whatever they enter.
+ */
+function packReference(row: any) {
+  const size = Number(row?.pack_size ?? 0);
+  const rate = Number(row?.price);
+  const mrp = Number(row?.mrp);
+  if (!(size > 0)) return null;
+  const taxable = round2(size * round2(rate || 0));
+  const gstHalf = round2(taxable * 0.09);
+  const salesTotal = Math.round(round2(taxable + gstHalf * 2));
+  return {
+    size,
+    salesTotal: rate > 0 ? salesTotal : null,
+    mrpTotal: mrp > 0 ? round2(size * mrp) : null,
+  };
+}
+
 export default function ProductPrices() {
   const { data, loading, fetchApi } = useGetCall(SERVICE.PRODUCT_PRICES);
   const { Post: savePrice, loading: saving } = useActionCall(
@@ -39,6 +64,10 @@ export default function ProductPrices() {
           product_name: row.product_name,
           price: Number(row.price),
           mrp: Number(row.mrp),
+          pack_price:
+            row.pack_price === "" || row.pack_price == null
+              ? null
+              : Number(row.pack_price),
         },
         `${row.level_label} price saved`
       );
@@ -51,6 +80,7 @@ export default function ProductPrices() {
   if (loading) return <Loader />;
 
   const unset = rows.filter((r) => !r.configured).length;
+  const noPack = rows.filter((r) => !(Number(r.pack_price) > 0)).length;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -60,9 +90,15 @@ export default function ProductPrices() {
           Product Price
         </h1>
         <p className="mt-2 text-gray-600">
-          One sales price and MRP per promoter level. Every plan-product
-          dispatch bills at the price for that promoter's level, and the
+          Sales Price and MRP are per product. Every plan-product dispatch
+          bills sales price × quantity for that promoter's level, and the
           invoice is built from it. Tax is fixed at 18% (9% CGST + 9% SGST).
+        </p>
+        <p className="mt-1 text-gray-600">
+          <span className="font-medium text-gray-800">Total Pack Price</span>{" "}
+          is the full price of the whole pack: the exact amount a promoter
+          pays (online or cash). It is not worked out from the sales price, and
+          invoices are not affected.
         </p>
       </div>
 
@@ -76,15 +112,27 @@ export default function ProductPrices() {
         </div>
       ) : null}
 
+      {noPack > 0 ? (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {noPack} level{noPack > 1 ? "s have" : " has"} no total pack
+            price. Promoters at that level can't pay for their pack until it
+            is set.
+          </span>
+        </div>
+      ) : null}
+
       <div className="bg-white shadow-sm rounded-xl border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px]">
+          <table className="w-full min-w-[960px]">
             <thead className="bg-gray-50">
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <th className="px-4 py-3">Promoter Level</th>
                 <th className="px-4 py-3">Product Name</th>
-                <th className="px-4 py-3">Sales Price (₹)</th>
-                <th className="px-4 py-3">MRP (₹)</th>
+                <th className="px-4 py-3">Sales Price / product (₹)</th>
+                <th className="px-4 py-3">MRP / product (₹)</th>
+                <th className="px-4 py-3">Total Pack Price — full pack (₹)</th>
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
@@ -134,6 +182,34 @@ export default function ProductPrices() {
                       }
                       className="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                     />
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Not set"
+                      value={row.pack_price ?? ""}
+                      onChange={(e) =>
+                        setField(row.level, "pack_price", e.target.value)
+                      }
+                      className="w-36 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    />
+                    {(() => {
+                      const ref = packReference(row);
+                      if (!ref) return null;
+                      return (
+                        <div className="mt-1 text-[11px] leading-snug text-gray-500">
+                          Pack = {ref.size} product{ref.size > 1 ? "s" : ""}
+                          {ref.salesTotal !== null ? (
+                            <> · sales price total ₹{inr(ref.salesTotal)} (incl. GST)</>
+                          ) : null}
+                          {ref.mrpTotal !== null ? (
+                            <> · MRP total ₹{inr(ref.mrpTotal)}</>
+                          ) : null}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
