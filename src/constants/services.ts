@@ -54,6 +54,7 @@ export const SERVICE: any = {
     // mode it was paid). Cancels the pin.
     PLAN_PAYMENT_REFUND: "promoter-payment/refund",
     PLAN_PAYMENT_REFUND_STATUS: "promoter-payment/refund-status",
+    PLAN_PAYMENT_RECHECK: "promoter-payment/recheck",
     // Admin Payments page — every product pack payment, all promoters.
     ADMIN_PAYMENTS: "promoter-payments",
     EXPORT_ADMIN_PAYMENTS: "promoter-payments/export/excel",

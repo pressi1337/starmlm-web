@@ -71,6 +71,21 @@ export default function Payments() {
     }
   };
 
+  // Pending online payments: ask Omniware for the real result (a payer may
+  // have paid and closed the app before the result reached us). A success
+  // is recorded and issues the pin, like a normal payment.
+  const { Post: RecheckPayment } = useActionCall(SERVICE.PLAN_PAYMENT_RECHECK);
+  const [rechecking, setRechecking] = useState("");
+  const recheckPayment = async (orderId: string) => {
+    setRechecking(orderId);
+    const response = await RecheckPayment({ order_id: orderId }, "");
+    setRechecking("");
+    if (response) {
+      toast.success(response.message || "Payment status updated");
+      setQuery(filter);
+    }
+  };
+
   const Columns: any = [
     {
       title: "User",
@@ -142,6 +157,17 @@ export default function Payments() {
               <div className="text-[11px] text-red-700 mt-1 max-w-[200px] whitespace-normal">
                 {row.error_desc || row.response_message}
               </div>
+            )}
+            {Number(row?.status) === 0 && (
+              <button
+                type="button"
+                onClick={() => recheckPayment(row.order_id)}
+                disabled={rechecking === row.order_id}
+                className="mt-1 flex items-center text-[11px] text-indigo-700 hover:underline disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3 h-3 mr-0.5 ${rechecking === row.order_id ? "animate-spin" : ""}`} />
+                Check status
+              </button>
             )}
           </div>
         );
