@@ -193,6 +193,11 @@ export default function PROMOTIONVIDEOS() {
                 <div className="text-[11px] text-gray-400 font-mono">{row.payment.order_id}</div>
               )}
             </>
+          ) : Number(row?.status) === 3 && !row?.is_part_paid ? (
+            // Rejected with no money in: nothing is owed, so no red "Unpaid".
+            <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
+              No payment
+            </span>
           ) : row?.is_part_paid ? (
             // Paid online in parts — pin comes with the last part.
             <>
