@@ -5,11 +5,13 @@ import { Play, Users, TrendingUp, Award, Download } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import banner from '@/assets/starbanner.png';
 import bgBanner from '@/assets/starup_bg.png';
-// The Android app lives at a FIXED address (public/app.apk), not a hashed
-// asset: the app's forced-update screen links straight to
-// https://starupworld.com/app.apk. To release a new build, replace
-// public/app.apk with the new APK (same signing key, higher versionCode).
-const apkFile = '/app.apk';
+// The Android app is served from public/ under its version name, not a hashed
+// asset, so the link is predictable: https://starupworld.com/starupworld_1.3.apk.
+// New release: put the new APK in public/ as starupworld_<version>.apk, delete
+// the old one, change APK_NAME here, and set APP_DOWNLOAD_URL on the server to
+// the same address (the in-app "Update required" screen downloads from there).
+const APK_NAME = 'starupworld_1.3.apk';
+const apkFile = `/${APK_NAME}`;
 
 export default function WelcomePage() {
   return (
@@ -36,7 +38,7 @@ export default function WelcomePage() {
               </Link>
               <a
                 href={apkFile}
-                download
+                download={APK_NAME}
                 className="bg-gradient-to-r from-green-600 to-yellow-600 text-white px-4 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-200"
               >
                 Download Mobile App
@@ -63,7 +65,7 @@ export default function WelcomePage() {
               <div className="mt-8 sm:max-w-lg sm:mx-auto sm:text-center lg:text-left lg:mx-0">
                 <a
                   href={apkFile}
-                  download
+                  download={APK_NAME}
                   className="inline-flex items-center bg-gradient-to-r from-green-600 to-yellow-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 group"
                 >
                   Download Mobile App
@@ -168,7 +170,7 @@ export default function WelcomePage() {
           <div className="mt-8">
             <a
               href={apkFile}
-              download
+              download={APK_NAME}
               className="inline-flex items-center bg-white text-blue-600 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-gray-100 transition-colors duration-200 transform hover:-translate-y-1 hover:shadow-xl group"
             >
               Download Mobile App

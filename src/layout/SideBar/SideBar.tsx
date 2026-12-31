@@ -33,6 +33,7 @@ import {
   ReceiptText,
   IndianRupee,
   SlidersHorizontal,
+  Megaphone,
 } from "lucide-react";
 import { ROLE } from "@/constants/others";
 import { Button } from "@/components/ui/button";
@@ -163,6 +164,13 @@ const Sidebar = ({
           path: "/portal/admin/app-settings",
           icon: SlidersHorizontal,
           color: "from-violet-500 to-purple-600",
+        });
+        baseItems.push({
+          id: "announcement",
+          label: "Announcement",
+          path: "/portal/admin/announcement",
+          icon: Megaphone,
+          color: "from-rose-500 to-red-600",
         });
       }
       if (can("personal_documents")) {

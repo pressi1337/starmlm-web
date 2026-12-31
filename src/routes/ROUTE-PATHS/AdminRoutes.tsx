@@ -64,6 +64,9 @@ const SupportHelp = Loadable(
 const AppSettings = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/AppSettings/AppSettings"))
 );
+const Announcement = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/Announcement/Announcement"))
+);
 const Payments = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/Payments/Payments"))
 );
@@ -235,6 +238,10 @@ const AdminRoutes = {
     {
       path: "app-settings",
       element: <SuperOnly><AppSettings /></SuperOnly>,
+    },
+    {
+      path: "announcement",
+      element: <SuperOnly><Announcement /></SuperOnly>,
     },
     {
       path: "product-prices",

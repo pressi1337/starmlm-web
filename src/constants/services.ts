@@ -88,6 +88,7 @@ export const SERVICE: any = {
 
     // Show / hide user-facing menus (generic — one row per menu).
     MENU_SETTINGS: "menu-settings",
+    ANNOUNCEMENT: "announcement",
 
     // Login history — read-only audit list (super-admin only).
     LOGIN_LOGS: "login-logs",
