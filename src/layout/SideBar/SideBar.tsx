@@ -117,16 +117,23 @@ const Sidebar = ({
       if (can("pin_requests")) {
         baseItems.push({
           id: "pin-requests",
-          label: "Pin Requests",
+          label: "Product Pack Requests",
           path: "/portal/admin/pin-requests",
           icon: Pin,
           color: "from-teal-500 to-cyan-600",
+        });
+        baseItems.push({
+          id: "payments",
+          label: "Payments",
+          path: "/portal/admin/payments",
+          icon: ReceiptIndianRupee,
+          color: "from-green-500 to-emerald-600",
         });
       }
       if (can("plan_product")) {
         baseItems.push({
           id: "box-requests",
-          label: "Plan Product",
+          label: "Product Request / Delivery",
           path: "/portal/admin/box-requests",
           icon: PackageCheck,
           color: "from-amber-500 to-orange-600",

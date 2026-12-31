@@ -29,7 +29,7 @@ const buildSchema = (isEdit: boolean) =>
     // error attached to permissions for inline display.
     permissions: Yup.mixed().test(
       "at-least-one",
-      "Grant at least one permission (Daily Videos, Promotion Videos, Promotion Log, Promotion Settings, Pin Requests, Plan Product, Withdraw Request, Support & Help, Suggestions, or Personal Documents).",
+      "Grant at least one permission (Daily Videos, Promotion Videos, Promotion Log, Promotion Settings, Product Pack Requests, Product Request / Delivery, Withdraw Request, Support & Help, Suggestions, or Personal Documents).",
       function () {
         const { can_daily_videos, can_promotion_videos, can_pin_requests, can_suggestions, can_personal_documents, can_promotion_logs, can_plan_product, can_support_help, can_promotion_settings, can_withdraw_requests } = this.parent;
         return (
@@ -198,7 +198,7 @@ const SubAdminForm = ({
             error={errors}
           />
           <CheckboxInput
-            label="Pin Requests"
+            label="Product Pack Requests"
             name="can_pin_requests"
             value={values}
             onChange={handleChange}
@@ -226,7 +226,7 @@ const SubAdminForm = ({
             error={errors}
           />
           <CheckboxInput
-            label="Plan Product"
+            label="Product Request / Delivery"
             name="can_plan_product"
             value={values}
             onChange={handleChange}

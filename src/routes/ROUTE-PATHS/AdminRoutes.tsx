@@ -64,6 +64,9 @@ const SupportHelp = Loadable(
 const AppSettings = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/AppSettings/AppSettings"))
 );
+const Payments = Loadable(
+  lazy(() => import("@/app/Panel/ADMIN/Payments/Payments"))
+);
 const ProductPrices = Loadable(
   lazy(() => import("@/app/Panel/ADMIN/ProductPrices/ProductPrices"))
 );
@@ -129,6 +132,15 @@ const AdminRoutes = {
       element: (
         <PermissionGuard need="pin_requests">
           <PinRequests />
+        </PermissionGuard>
+      ),
+    },
+    {
+      // Every product pack payment — same permission as Product Pack Requests.
+      path: "payments",
+      element: (
+        <PermissionGuard need="pin_requests">
+          <Payments />
         </PermissionGuard>
       ),
     },

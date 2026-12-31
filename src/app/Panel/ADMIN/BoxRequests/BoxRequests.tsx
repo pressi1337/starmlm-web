@@ -481,7 +481,7 @@ export default function BoxRequests() {
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
               <Package className="w-7 h-7 text-amber-600" />
-              Plan Product
+              Product Request / Delivery
             </h1>
             <p className="mt-2 text-gray-600">
               Promoter plan product allocations (Energy Plus / Health Plus).
@@ -496,7 +496,7 @@ export default function BoxRequests() {
               exportBoxRequests({
                 query: filter,
                 exports: true,
-                downloadFilename: "plan_product.xlsx",
+                downloadFilename: "product_request_delivery.xlsx",
               })
             }
             disabled={exportLoading}

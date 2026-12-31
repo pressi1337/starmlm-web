@@ -5,7 +5,11 @@ import { Play, Users, TrendingUp, Award, Download } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import banner from '@/assets/starbanner.png';
 import bgBanner from '@/assets/starup_bg.png';
-import apkFile from '@/assets/StarupWorldV3.apk';
+// The Android app lives at a FIXED address (public/app.apk), not a hashed
+// asset: the app's forced-update screen links straight to
+// https://starupworld.com/app.apk. To release a new build, replace
+// public/app.apk with the new APK (same signing key, higher versionCode).
+const apkFile = '/app.apk';
 
 export default function WelcomePage() {
   return (

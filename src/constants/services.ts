@@ -47,6 +47,17 @@ export const SERVICE: any = {
     ADMIN_PIN_REQUESTS: "user-promoters",
     RIASE_TERM: "term-raised",
     GENERATE_PIN: "generate-pin",
+    // Plan payment collected outside the gateway (cash / UPI / transfer).
+    // Recording it unblocks Generate Pin for that request.
+    PLAN_PAYMENT_OFFLINE: "promoter-payment/offline",
+    // Refund a paid request before its pin is activated (full amount, same
+    // mode it was paid). Cancels the pin.
+    PLAN_PAYMENT_REFUND: "promoter-payment/refund",
+    PLAN_PAYMENT_REFUND_STATUS: "promoter-payment/refund-status",
+    PLAN_PAYMENT_RECHECK: "promoter-payment/recheck",
+    // Admin Payments page — every product pack payment, all promoters.
+    ADMIN_PAYMENTS: "promoter-payments",
+    EXPORT_ADMIN_PAYMENTS: "promoter-payments/export/excel",
     REJECT_REQUEST: "pin-rejected",
     GET_PIN_REQUESTS: "user-promoters/list",
     ACTIVATE_PIN: "activate-pin",
