@@ -10,6 +10,7 @@ import {
   Banknote,
   RotateCcw,
   Lock,
+  Eye,
 } from "lucide-react";
 import { useActionCall, useGetCall, useQueryParams } from "@/hooks";
 import { OPTIONS } from "@/constants/others";
@@ -21,6 +22,7 @@ import CopyClipBoard from "@/components/CopyClip";
 import AdminPinFormModal from "@/components/FormModals/AdminGeneratePinModal/AdminPinFormModal";
 import OfflinePaymentFormModal from "@/components/FormModals/OfflinePaymentModal/OfflinePaymentFormModal";
 import RefundFormModal from "@/components/FormModals/RefundModal/RefundFormModal";
+import PaymentDetailsModal from "@/components/FormModals/PaymentDetailsModal/PaymentDetailsModal";
 import UIHelpers from "@/utils/UIhelper";
 import Lib from "@/utils/Lib";
 
@@ -160,7 +162,8 @@ export default function PROMOTIONVIDEOS() {
       title: "Payment",
       key: "payment",
       render: (index: any, row: any) => (
-        <div className="whitespace-nowrap">
+        <div className="whitespace-nowrap flex items-start gap-2">
+        <div>
           {row?.is_refunded ? (
             <>
               <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">
@@ -240,6 +243,15 @@ export default function PROMOTIONVIDEOS() {
               )}
             </>
           )}
+        </div>
+          <button
+            type="button"
+            onClick={() => handlePaymentDetails(row)}
+            title="View payment details"
+            className="mt-0.5 p-1 rounded-md text-gray-400 hover:text-blue-600 hover:bg-blue-50"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
         </div>
       ),
     },
@@ -444,6 +456,17 @@ export default function PROMOTIONVIDEOS() {
     });
   };
 
+  // Every payment behind this request (eye icon in the Payment column).
+  const handlePaymentDetails = (rowData: any) => {
+    updateSearchParam({
+      options: {
+        Modal: "PaymentDetails",
+        pinRequestId: rowData.id.toString(),
+        userData: JSON.stringify(rowData),
+      },
+    });
+  };
+
   // Refund before activation — full amount, same mode it was paid; voids the pin.
   const handleRefund = (rowData: any) => {
     updateSearchParam({
@@ -608,6 +631,9 @@ export default function PROMOTIONVIDEOS() {
         />
       </div>
       {/* Modal Rendering */}
+      {Modal === "PaymentDetails" && (
+        <PaymentDetailsModal request={JSON.parse(searchParams.get("userData") || "{}")} />
+      )}
       {Modal === "Refund" && (
         <RefundFormModal
           request={JSON.parse(searchParams.get("userData") || "{}")}
