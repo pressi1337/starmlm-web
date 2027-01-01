@@ -1,3 +1,4 @@
+import StatCard from "@/components/admin/StatCard";
 import { useState, useEffect } from "react";
 import {
   MessageSquare,
@@ -77,7 +78,7 @@ export default function Suggestions() {
     const read = Number(isRead) === 1;
     return (
       <span
-        className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full ${
+        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
           read
             ? "bg-emerald-100 text-emerald-800"
             : "bg-amber-100 text-amber-800"
@@ -196,46 +197,10 @@ export default function Suggestions() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-              <Inbox className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.total ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-amber-500 rounded-lg flex items-center justify-center">
-              <Mail className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Unread</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.unread ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-emerald-500 rounded-lg flex items-center justify-center">
-              <CheckCheck className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Read</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.read ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <StatCard label="Total" value={data?.stats?.total ?? 0} icon={Inbox} tone="blue" loading={loading} />
+        <StatCard label="Unread" value={data?.stats?.unread ?? 0} icon={Mail} tone="amber" loading={loading} />
+        <StatCard label="Read" value={data?.stats?.read ?? 0} icon={CheckCheck} tone="emerald" loading={loading} />
       </div>
 
       <FilterTab

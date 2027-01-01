@@ -129,7 +129,7 @@ const PaymentDetailsModal = ({ request }: any) => {
                         {Lib.formatAmount(p.amount)}
                       </td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${b.color}`}>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${b.color}`}>
                           <Icon className="w-3 h-3 mr-1" /> {b.text}
                         </span>
                         {reason && <div className="text-[11px] text-red-600 mt-1 max-w-[220px]">{reason}</div>}

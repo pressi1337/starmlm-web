@@ -27,7 +27,7 @@ const visibilityBadge = (isVisible: number, label: string) => {
   const Icon = visible ? Eye : EyeOff;
   return (
     <span
-      className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full ${
+      className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
         visible ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"
       }`}
     >
@@ -145,7 +145,7 @@ export default function PersonalDocuments() {
         const count = Number(row.file_count ?? 0);
         return (
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 whitespace-nowrap">
+            <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 whitespace-nowrap">
               {count} file{count === 1 ? "" : "s"}
             </span>
             <button

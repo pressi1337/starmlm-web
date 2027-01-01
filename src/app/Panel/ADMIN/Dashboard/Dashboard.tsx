@@ -4,7 +4,18 @@ import {
   Users,
   Trophy,
   Award,
+  IndianRupee,
+  PackageCheck,
+  Truck,
+  Banknote,
+  MessageSquare,
+  Clock,
+  UserPlus,
+  ArrowRight,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+import StatCard, { StatGrid } from "@/components/admin/StatCard";
+import Lib from "@/utils/Lib";
 import { useQueryParams, useGetCall } from "@/hooks";
 import { MODAL_OPEN, ROLE } from "@/constants/others";
 import { SERVICE } from "@/constants/services";
@@ -42,6 +53,10 @@ export default function Dashboard() {
   const { data: adminDashboardData, loading: adminDashboardLoading } = useGetCall(SERVICE.ADMIN_DASHBOARD);
 
   const isLoading = adminDashboardLoading;
+  // "Today" blocks. The server sends null for an area this admin can't open.
+  const ov = adminDashboardData?.data?.overview ?? {};
+  const rupees = (n: any) => `₹${Lib.formatAmount(n ?? 0)}`;
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   // Each tile is keyed to either a permission (for sub-admin gating) or
   // "super" (super-admin only). Super-admin always passes via hasPermission.
@@ -106,47 +121,143 @@ export default function Dashboard() {
   })) || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-2 text-gray-600">Welcome to your admin dashboard</p>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+        <p className="mt-1 text-sm text-gray-500">{today}</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {stats.map((stat, index) => (
-          <div
-            key={index}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
-          >
-            <div className="flex items-center">
-              <div
-                className={`p-3 rounded-lg ${stat.color} text-white mr-4`}
-              >
-                <stat.icon className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">{stat.name}</p>
-                <p className="text-2xl font-semibold text-gray-900">
-                  {stat.value}
-                </p>
-              </div>
-            </div>
+      {/* Today — what needs attention. Each card opens its page. */}
+      {(ov.payments || ov.packs || ov.deliveries || ov.withdrawals || ov.suggestions) && (
+        <>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">Today</h2>
+          <StatGrid cols={4}>
+            {ov.payments && (
+              <StatCard
+                label="Collected today"
+                value={rupees(ov.payments.today_amount)}
+                hint={`${ov.payments.today_count ?? 0} payments · this month ${rupees(ov.payments.month_amount)}`}
+                icon={IndianRupee}
+                tone="green"
+                loading={isLoading}
+                to="/portal/admin/payments"
+              />
+            )}
+            {ov.packs && (
+              <StatCard
+                label="Pack requests pending"
+                value={ov.packs.pending ?? 0}
+                hint={`${ov.packs.cash_requests ?? 0} cash · ${ov.packs.requested_today ?? 0} new today · ${ov.packs.activated_today ?? 0} activated today`}
+                icon={PackageCheck}
+                tone="amber"
+                loading={isLoading}
+                to="/portal/admin/pin-requests"
+              />
+            )}
+            {ov.deliveries && (
+              <StatCard
+                label="Products to dispatch"
+                value={ov.deliveries.to_dispatch ?? 0}
+                hint={`${ov.deliveries.in_transit ?? 0} in transit${ov.deliveries.not_received ? ` · ${ov.deliveries.not_received} not received` : ""}`}
+                icon={Truck}
+                tone="blue"
+                loading={isLoading}
+                to="/portal/admin/box-requests"
+              />
+            )}
+            {ov.withdrawals && (
+              <StatCard
+                label="Withdrawals pending"
+                value={ov.withdrawals.pending_count ?? 0}
+                hint={`${rupees(ov.withdrawals.pending_amount)} to pay`}
+                icon={Banknote}
+                tone="purple"
+                loading={isLoading}
+                to="/portal/admin/withdraw-request"
+              />
+            )}
+            {ov.suggestions && (
+              <StatCard
+                label="Unread suggestions"
+                value={ov.suggestions.unread ?? 0}
+                icon={MessageSquare}
+                tone="indigo"
+                loading={isLoading}
+                to="/portal/admin/suggestions"
+              />
+            )}
+          </StatGrid>
+        </>
+      )}
+
+      {/* Content totals */}
+      {stats.length > 0 && (
+        <>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">Content</h2>
+          <StatGrid cols={4}>
+            {stats.map((stat, index) => (
+              <StatCard
+                key={index}
+                label={stat.name}
+                value={stat.value}
+                icon={stat.icon}
+                tone={stat.color.replace(/^bg-|-\d+$/g, "")}
+                loading={isLoading}
+              />
+            ))}
+          </StatGrid>
+        </>
+      )}
+
+      {/* Latest payments */}
+      {ov.payments?.recent && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-gray-900">Latest payments</h3>
+            <Link to="/portal/admin/payments" className="text-sm font-medium text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
+              View all <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-        ))}
-      </div>
+          {ov.payments.recent.length ? (
+            <ul className="divide-y divide-gray-100">
+              {ov.payments.recent.map((p: any) => (
+                <li key={p.order_id} className="px-5 py-3 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {p.name || p.username || "—"}
+                      {p.username && p.name ? <span className="text-gray-400 font-normal"> · {p.username}</span> : null}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">
+                      {p.mode} · {p.order_id}
+                    </p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-sm font-semibold text-gray-900 tabular-nums">{rupees(p.amount)}</p>
+                    <p className="text-xs text-gray-400 inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {p.paid_at ? new Date(p.paid_at.replace(" ", "T")).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 py-8 text-center text-sm text-gray-500">No payments yet.</p>
+          )}
+        </div>
+      )}
 
       <div
         className={`grid grid-cols-1 ${
           isSubAdmin ? "" : "lg:grid-cols-2"
-        } gap-8`}
+        } gap-6`}
       >
         {/* Recent Activities — recent user signups; super-admin only. */}
         {!isSubAdmin && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-medium text-gray-900">
-                Recent Activities
+            <div className="px-5 py-4 border-b border-gray-100">
+              <h3 className="text-base font-semibold text-gray-900">
+                New users
               </h3>
             </div>
             <div className="p-6">
@@ -155,8 +266,8 @@ export default function Dashboard() {
                   {recentActivities.map((activity) => (
                     <li key={activity.id} className="flex items-start">
                       <div className="flex-shrink-0">
-                        <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center">
-                          <Users className="h-5 w-5 text-gray-400" />
+                        <div className="h-10 w-10 rounded-full bg-emerald-50 flex items-center justify-center">
+                          <UserPlus className="h-5 w-5 text-emerald-600" />
                         </div>
                       </div>
                       <div className="ml-4">
@@ -187,8 +298,8 @@ export default function Dashboard() {
 
         {/* Quick Actions — each gated by the matching permission/role */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900">Quick Actions</h3>
+          <div className="px-5 py-4 border-b border-gray-100">
+            <h3 className="text-base font-semibold text-gray-900">Quick actions</h3>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-2 gap-4">
