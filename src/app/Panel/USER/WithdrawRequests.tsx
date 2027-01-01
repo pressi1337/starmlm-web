@@ -213,11 +213,15 @@ function WithdrawRequestsPage() {
           <ul className="space-y-2 text-blue-800">
             <li className="flex items-start">
               <span className="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-              Minimum withdrawal amount: ₹100
+              Promotion Wallet: minimum ₹100, one request per calendar month (any date)
             </li>
             <li className="flex items-start">
               <span className="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-              30 days once withdrawal
+              Scratch Wallet: minimum ₹100, next request 14 days after the last
+            </li>
+            <li className="flex items-start">
+              <span className="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+              Grow Wallet: minimum ₹1,00,000, one request per calendar month (any date)
             </li>
           </ul>
           <ul className="space-y-2 text-blue-800">
