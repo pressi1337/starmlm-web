@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
@@ -43,6 +43,8 @@ const PortalLayout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
+  // Current page as the sidebar sees it: { group, label } or null.
+  const [activePage, setActivePage] = useState<{ group: string | null; label: string } | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const isAdmin = role === ROLE.SUPER_ADMIN || role === ROLE.SUB_ADMIN;
@@ -51,6 +53,12 @@ const PortalLayout = () => {
     logout(); // call logout from context
     // optionally redirect or show message here
   };
+
+  // Browser tab: "Payments · Star Up Admin".
+  useEffect(() => {
+    const base = isAdmin ? "Star Up Admin" : "Star Up";
+    document.title = activePage?.label ? `${activePage.label} · ${base}` : base;
+  }, [activePage, isAdmin]);
 
   const getPageTitle = (): string => {
     const path = location.pathname;
@@ -77,6 +85,7 @@ const PortalLayout = () => {
         }}
         navigate={navigate}
         currentPath={location.pathname}
+        onActiveChange={setActivePage}
         onLogout={handleLogout}
       />
 
@@ -99,12 +108,14 @@ const PortalLayout = () => {
                 <Menu className="h-5 w-5" />
               </Button>
 
-              <div className="items-center space-x-2 hidden md:flex">
-                <div className="h-8 w-8 bg-gradient-to-r from-green-600 to-yellow-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">{isAdmin ? "AP" : "UP"}</span>
-                </div>
-                <h1 className="text-xl font-bold text-gray-800 dark:text-white">
-                  {getPageTitle()}
+              <div className="hidden md:flex flex-col justify-center leading-tight">
+                {activePage?.group && (
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                    {activePage.group}
+                  </span>
+                )}
+                <h1 className="text-lg font-semibold text-gray-800 dark:text-white">
+                  {activePage?.label ?? getPageTitle()}
                 </h1>
               </div>
             </div>
@@ -166,8 +177,8 @@ const PortalLayout = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem>
-                    <Link to={isAdmin ? "/portal/admin/profile-settings" : "/portal/user/profile-settings"} className="flex">
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to={isAdmin ? "/portal/admin/profile-settings" : "/portal/user/profile-settings"} className="flex w-full items-center">
                       <User className="mr-2 h-4 w-4" />
                       Profile
                     </Link>
@@ -191,7 +202,7 @@ const PortalLayout = () => {
         )}
 
         {/* Page Content */}
-        <main className={`p-2 ${headerVisible ? "" : "pt-2"} min-h-screen`}>
+        <main className="p-3 md:p-5 lg:p-6 min-h-screen">
           <div className="fixed bottom-4 right-4 z-50"></div>
           {/* <main className={`p-2 w-screen overflow-x-auto ${headerVisible ? "pt-2" : ""} min-h-screen`}> */}
           {/* {children} */}

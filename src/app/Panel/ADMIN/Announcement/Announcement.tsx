@@ -97,7 +97,7 @@ export default function Announcement() {
 
       <div className="bg-white shadow-sm rounded-xl border border-gray-200 p-5 space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${status.cls}`}>
+          <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${status.cls}`}>
             {status.text}
           </span>
           {saved?.updated_at && (

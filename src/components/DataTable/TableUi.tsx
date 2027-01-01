@@ -15,14 +15,20 @@ const classes = {
     [&_thead_th]:py-3
     [&_thead_th]:text-left
     [&_thead_th]:text-xs
-    [&_thead_th]:font-medium
+    [&_thead_th]:font-semibold
     [&_thead_th]:text-gray-500
+    [&_thead_th]:border-b
+    [&_thead_th]:border-gray-200
     [&_thead_th]:uppercase
     [&_thead_th]:tracking-wider
     [&_tbody_td]:px-6
     [&_tbody_td]:py-4
     [&_tbody_td]:text-sm
     [&_tbody_td]:text-gray-700
+    [&_tbody_tr]:border-b
+    [&_tbody_tr]:border-gray-100
+    [&_tbody_tr:last-child]:border-b-0
+    [&_.rc-table-row]:transition-colors
   `,
   border: `
     [&_.rc-table-container]:border
@@ -51,7 +57,7 @@ export default function TableUI({
   return (
     <div className="relative">
       {isLoading && (
-        <div className="absolute bg-white bg-opacity-60 z-10 h-full w-full flex items-center justify-center">
+        <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] z-10 flex items-center justify-center">
           <div className="flex items-center">
             <Loader />
           </div>
@@ -62,7 +68,21 @@ export default function TableUI({
         className={Lib.cn(classes.table)}
         columns={columns}
         data={data}
-        emptyText={<div className="py-5 text-center lg:py-8">No Data</div>}
+        emptyText={
+          isLoading ? (
+            <div className="py-16" />
+          ) : (
+            <div className="py-12 flex flex-col items-center text-center">
+              <div className="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+                  <circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-gray-700">No records found</p>
+              <p className="text-xs text-gray-400 mt-1">Try changing the search or filters.</p>
+            </div>
+          )
+        }
         rowKey={(record: any, index: any) => index}
       />
       <div className="flex flex-col justify-center md:flex-row md:justify-between  my-3 p-1">
@@ -144,7 +164,7 @@ export function HeaderCell({
         {...(ellipsis && { className: "truncate" })}
         {...(width && { style: { width } })}
       >
-        <b>{title}</b>
+        {title}
       </div>
       {sortable && (
         <div className="inline-flex">

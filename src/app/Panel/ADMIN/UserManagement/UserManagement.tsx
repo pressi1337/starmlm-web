@@ -1,3 +1,4 @@
+import StatCard from "@/components/admin/StatCard";
 import React, { useState, useEffect } from "react";
 import {
   Plus,
@@ -483,61 +484,11 @@ export default function UserManagement() {
       </div>
 
       {/* Stat cards — track date range, search and level; ignore the active-status filter so each tile stays meaningful */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total Users</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.total_users ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
-              <User className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Active Users</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.total_active_users ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">New This Day</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.new_users_today ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">
-                New This Month
-              </p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.new_users_this_month ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatCard label="Total Users" value={data?.stats?.total_users ?? 0} icon={Users} tone="blue" loading={loading} />
+        <StatCard label="Active Users" value={data?.stats?.total_active_users ?? 0} icon={User} tone="green" loading={loading} />
+        <StatCard label="New This Day" value={data?.stats?.new_users_today ?? 0} icon={Users} tone="purple" loading={loading} />
+        <StatCard label="New This Month" value={data?.stats?.new_users_this_month ?? 0} icon={Users} tone="orange" loading={loading} />
       </div>
       {/* Filters and Search */}
       <FilterTab

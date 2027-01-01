@@ -1,3 +1,4 @@
+import StatCard from "@/components/admin/StatCard";
 import React, { useState, useEffect } from "react";
 import {
   Calendar,
@@ -441,58 +442,10 @@ export default function WithDrawRequest() {
 
       {/* Stat cards — track the date range + username search; ignore status filter so each tile stays meaningful */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
-              <Wallet className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total Withdrawn</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : `₹${Lib.formatAmount(data?.stats?.total_withdrawn_amount ?? 0)}`}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
-              <Hourglass className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total Pending</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : `₹${Lib.formatAmount(data?.stats?.total_pending_amount ?? 0)}`}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-              <HandCoins className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total Requested</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : `₹${Lib.formatAmount(data?.stats?.total_requested_amount ?? 0)}`}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
-              <ListChecks className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Total Requests</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.total_requests ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
+        <StatCard label="Total Withdrawn" value={`₹${Lib.formatAmount(data?.stats?.total_withdrawn_amount ?? 0)}`} icon={Wallet} tone="green" loading={loading} />
+        <StatCard label="Total Pending" value={`₹${Lib.formatAmount(data?.stats?.total_pending_amount ?? 0)}`} icon={Hourglass} tone="yellow" loading={loading} />
+        <StatCard label="Total Requested" value={`₹${Lib.formatAmount(data?.stats?.total_requested_amount ?? 0)}`} icon={HandCoins} tone="blue" loading={loading} />
+        <StatCard label="Total Requests" value={data?.stats?.total_requests ?? 0} icon={ListChecks} tone="purple" loading={loading} />
       </div>
 
       {/* Filters: username search, withdraw status, request-date range */}

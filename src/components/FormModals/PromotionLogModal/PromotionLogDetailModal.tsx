@@ -13,7 +13,7 @@ const statusChip = (label: string, status: number) => {
   };
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${
+      className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
         map[status] ?? "bg-gray-100 text-gray-700"
       }`}
     >

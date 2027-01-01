@@ -159,7 +159,7 @@ export default function YoutubeChannels() {
               </p>
 
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-800">
                   <Youtube className="w-3 h-3 mr-1" />
                   YouTube
                 </span>

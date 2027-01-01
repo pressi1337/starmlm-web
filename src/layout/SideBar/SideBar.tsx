@@ -95,6 +95,7 @@ const Sidebar = ({
   user,
   navigate,
   currentPath,
+  onActiveChange = (_info) => {},
 }) => {
   const [expandedMenus, setExpandedMenus] = useState({});
 
@@ -431,10 +432,16 @@ const Sidebar = ({
   const isPathActive = (path) =>
     !!path && (currentPath === path || currentPath?.startsWith(path + "/"));
 
-  // Open the group of the page being viewed (and keep groups the admin opened).
+  // Open the group of the page being viewed (and keep groups the admin opened),
+  // and tell the layout which page it is, for the header title.
   useEffect(() => {
     const active = menuItems.find((m) => m.children?.some((c) => isPathActive(c.path)));
     if (active) setExpandedMenus((prev) => (prev[active.id] ? prev : { ...prev, [active.id]: true }));
+    const child = active?.children.find((c) => isPathActive(c.path));
+    const single = !active ? menuItems.find((m) => !m.children && isPathActive(m.path)) : null;
+    onActiveChange(
+      child ? { group: active.label, label: child.label } : single ? { group: null, label: single.label } : null
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPath]);
 

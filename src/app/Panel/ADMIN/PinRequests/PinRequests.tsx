@@ -1,3 +1,4 @@
+import StatCard from "@/components/admin/StatCard";
 import React, { useState, useEffect } from "react";
 import {
   Clock,
@@ -536,59 +537,11 @@ export default function PROMOTIONVIDEOS() {
       </div>
 
       {/* Stat cards — track date range, search and level; ignore the status filter so each tile stays meaningful */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
-              <Clock className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Pending</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.pending_promoters ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Approved</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.approved_promoters ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Activated</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.activated_promoters ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
-              <XCircle className="w-6 h-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-500">Rejected</p>
-              <p className="text-2xl font-semibold text-gray-900">
-                {loading ? "..." : data?.stats?.rejected_promoters ?? 0}
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatCard label="Pending" value={data?.stats?.pending_promoters ?? 0} icon={Clock} tone="yellow" loading={loading} />
+        <StatCard label="Approved" value={data?.stats?.approved_promoters ?? 0} icon={CheckCircle} tone="green" loading={loading} />
+        <StatCard label="Activated" value={data?.stats?.activated_promoters ?? 0} icon={CheckCircle} tone="blue" loading={loading} />
+        <StatCard label="Rejected" value={data?.stats?.rejected_promoters ?? 0} icon={XCircle} tone="red" loading={loading} />
       </div>
 
       {/* Filters and Search. A sub-admin granted Pin Requests now has full

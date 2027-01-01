@@ -34,7 +34,7 @@ const Card = ({
 
 const typeBadge = (optionType: number, label: string) => (
   <span
-    className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${
+    className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
       Number(optionType) === 1
         ? "bg-emerald-100 text-emerald-800"
         : "bg-amber-100 text-amber-800"

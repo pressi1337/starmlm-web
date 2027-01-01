@@ -223,7 +223,7 @@ export default function BoxRequests() {
     const Icon = s.Icon;
     return (
       <span
-        className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full ${s.cls}`}
+        className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${s.cls}`}
       >
         <Icon className="w-3 h-3 mr-1" />
         {s.label}
@@ -353,7 +353,7 @@ export default function BoxRequests() {
         return (
           <div className="text-sm">
             <span
-              className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${
+              className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
                 Number(row.dispatch_method) === 2
                   ? "bg-indigo-100 text-indigo-800"
                   : "bg-teal-100 text-teal-800"

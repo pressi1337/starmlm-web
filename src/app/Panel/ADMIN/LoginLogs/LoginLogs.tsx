@@ -39,7 +39,7 @@ const roleBadge = (role, label) => {
   };
   return (
     <span
-      className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full ${cls}`}
+      className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${cls}`}
     >
       <Icon className="w-3 h-3 mr-1" />
       {label}
@@ -139,7 +139,7 @@ export default function LoginLogs() {
               }))
             }
             title="Click to see every login from this device"
-            className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-full ${
+            className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full ${
               shared
                 ? "bg-red-100 text-red-800 hover:bg-red-200"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"

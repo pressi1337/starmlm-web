@@ -791,11 +791,11 @@ export default function Offers() {
                           </td>
                           <td className="px-4 py-2">
                             {row.is_manual ? (
-                              <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                              <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
                                 Manual
                               </span>
                             ) : (
-                              <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                              <span className="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">
                                 Real
                               </span>
                             )}
