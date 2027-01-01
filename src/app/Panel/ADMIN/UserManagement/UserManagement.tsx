@@ -382,7 +382,7 @@ export default function UserManagement() {
   );
 
   // Stats now ride along with the list response (data.stats) and reflect
-  // the active filter (search + date range), so the cards update on every
+  // the active filter (search + date range + level), so the cards update on every
   // filter change.
 
   const getUsers = () => {
@@ -482,7 +482,7 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Stat cards — track date range + search; ignore status/level filter so each tile stays meaningful */}
+      {/* Stat cards — track date range, search and level; ignore the active-status filter so each tile stays meaningful */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center">
