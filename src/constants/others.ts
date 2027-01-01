@@ -384,7 +384,7 @@ export const OPTIONS = {
         { value: "English", label: "English" }
     ],
     WALLET_TYPE: [
-        { label: 'Cash Wallet ', value: '1' },
+        { label: 'Promotion Wallet', value: '1' },
         { label: 'Scratch Wallet', value: '2' },
         { label: 'Grow Wallet', value: '3' },
     ],

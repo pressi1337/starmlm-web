@@ -79,6 +79,13 @@ const formatAmount = (amount) => {
   return `${sign}₹${Lib.formatAmount(Math.abs(amount))}`;
 };
 
+// Wallet names, the same as the app shows them.
+const WALLET_TYPE_LABEL: Record<number, string> = {
+  1: "Promotion Wallet",
+  2: "Scratch Wallet",
+  3: "Grow Wallet",
+};
+
 export default function WithDrawRequest() {
   const Columns: any = [
     {
@@ -175,6 +182,21 @@ export default function WithDrawRequest() {
           )}
         </div>
       ),
+    },
+    {
+      title: "Type",
+      key: "wallet_type",
+      render: (index: any, row: any) => {
+        const t = Number(row.wallet_type);
+        const label = WALLET_TYPE_LABEL[t] ?? "Unknown";
+        const tone =
+          t === 2 ? "bg-violet-100 text-violet-800" : t === 3 ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800";
+        return (
+          <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full whitespace-nowrap ${tone}`}>
+            {label}
+          </span>
+        );
+      },
     },
     {
       title: "Status",
@@ -455,6 +477,7 @@ export default function WithDrawRequest() {
         TABLE_FILTER={[
           "SEARCH",
           "WITHDRAW_STATUS",
+          "WITHDRAW_WALLET_TYPE",
           "FROM_DATE_WITHDRAW",
           "TO_DATE_WITHDRAW",
         ]}
