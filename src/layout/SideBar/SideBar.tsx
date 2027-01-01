@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Users,
   ChevronLeft,
@@ -34,6 +34,10 @@ import {
   IndianRupee,
   SlidersHorizontal,
   Megaphone,
+  Package,
+  Wallet,
+  Headphones,
+  FolderOpen,
 } from "lucide-react";
 import { ROLE } from "@/constants/others";
 import { Button } from "@/components/ui/button";
@@ -46,6 +50,43 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+/**
+ * Admin menu groups, in display order. Items are still built (and permission
+ * filtered) one by one in getMenuItems; this only places them under a parent.
+ * A group with no permitted item is hidden; an item not listed here stays a
+ * top-level entry at the end, so a new page never disappears from the menu.
+ */
+const ADMIN_GROUPS = [
+  { id: "grp-users", label: "Users & Access", icon: Users, color: "from-blue-500 to-indigo-600",
+    items: ["user-management", "sub-admins", "login-logs"] },
+  { id: "grp-packs", label: "Product Packs", icon: Package, color: "from-orange-500 to-amber-600",
+    items: ["pin-requests", "payments", "box-requests", "tax-report", "product-prices", "bill-template"] },
+  { id: "grp-earnings", label: "Earnings & Offers", icon: Wallet, color: "from-purple-500 to-violet-600",
+    items: ["withdraw-request", "offers", "referral-settings"] },
+  { id: "grp-videos", label: "Videos & Training", icon: Video, color: "from-rose-500 to-red-600",
+    items: ["daily-videos", "training-videos", "promotion-videos", "promotion-logs", "youtube-channels"] },
+  { id: "grp-support", label: "Support", icon: Headphones, color: "from-sky-500 to-blue-600",
+    items: ["support-help", "suggestions"] },
+  { id: "grp-docs", label: "Documents & Policies", icon: FolderOpen, color: "from-teal-500 to-cyan-600",
+    items: ["company-documents", "personal-documents", "terms-and-conditions", "policies"] },
+  { id: "grp-settings", label: "Settings", icon: Settings, color: "from-slate-500 to-gray-700",
+    items: ["app-settings", "announcement"] },
+];
+
+const groupAdminItems = (flat) => {
+  const byId = Object.fromEntries(flat.map((i) => [i.id, i]));
+  const used = new Set(["dashboard"]);
+  const out = byId.dashboard ? [byId.dashboard] : [];
+  for (const g of ADMIN_GROUPS) {
+    const children = g.items.map((id) => byId[id]).filter(Boolean);
+    children.forEach((c) => used.add(c.id));
+    if (children.length) out.push({ ...g, children });
+  }
+  // Anything not placed in a group keeps its own line.
+  flat.filter((i) => !used.has(i.id)).forEach((i) => out.push(i));
+  return out;
+};
 
 const Sidebar = ({
   collapsed,
@@ -382,7 +423,20 @@ const Sidebar = ({
     return baseItems;
   };
 
-  const menuItems = getMenuItems();
+  const isAdminRole =
+    user?.role === ROLE.SUPER_ADMIN || user?.role === ROLE.SUB_ADMIN;
+  const menuItems = isAdminRole ? groupAdminItems(getMenuItems()) : getMenuItems();
+
+  // A page counts as active for its own URL and anything below it.
+  const isPathActive = (path) =>
+    !!path && (currentPath === path || currentPath?.startsWith(path + "/"));
+
+  // Open the group of the page being viewed (and keep groups the admin opened).
+  useEffect(() => {
+    const active = menuItems.find((m) => m.children?.some((c) => isPathActive(c.path)));
+    if (active) setExpandedMenus((prev) => (prev[active.id] ? prev : { ...prev, [active.id]: true }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPath]);
 
   return (
     <div
@@ -441,187 +495,137 @@ const Sidebar = ({
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
-        <nav className="p-4 space-y-2">
+        <nav className={cn("space-y-1", collapsed ? "p-2" : "p-3")}>
           {menuItems.map((item) => {
             const Icon = item.icon;
             const hasChildren = !!item.children?.length;
-            const isExpanded = expandedMenus[item.id];
-            const isActive =
-              currentPath === item.path ||
-              item?.children?.some((child) => currentPath === child.path);
+            const isExpanded = !!expandedMenus[item.id];
+            const childActive = hasChildren && item.children.some((c) => isPathActive(c.path));
+            const selfActive = !hasChildren && isPathActive(item.path);
 
-            return (
-              <div key={item.id} className="relative group">
-                {collapsed ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      {hasChildren ? (
-                        <button
-                          onClick={() => toggleMenu(item.id)}
-                          className={cn(
-                            "flex items-center w-full h-12 rounded-md transition-all duration-200 px-4",
-                            isActive
-                              ? `bg-gradient-to-r ${item.color} text-white shadow-lg hover:shadow-xl`
-                              : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                          )}
-                        >
-                          <Icon
-                            className={cn(
-                              "h-4 w-4 flex-shrink-0 mr-3",
-                              isActive
-                                ? "text-white"
-                                : "text-gray-500 dark:text-gray-400"
-                            )}
-                          />
-                          <div className="flex items-center justify-between w-full min-w-0">
-                            <span className="text-xs truncate">
-                              {item.label}
-                            </span>
-                            <ChevronDown
-                              className={cn(
-                                "h-4 w-4 transform transition-transform duration-300",
-                                isExpanded && "rotate-180"
-                              )}
-                            />
-                          </div>
-                        </button>
-                      ) : (
-                        <Link
-                          to={item.path}
-                          className={cn(
-                            "flex items-center w-full h-12 rounded-md transition-all duration-200 px-4",
-                            isActive
-                              ? `bg-gradient-to-r ${item.color} text-white shadow-lg hover:shadow-xl`
-                              : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                          )}
-                        >
-                          <Icon
-                            className={cn(
-                              "h-4 w-4 flex-shrink-0 mr-3",
-                              isActive
-                                ? "text-white"
-                                : "text-gray-500 dark:text-gray-400"
-                            )}
-                          />
-                          <span className="text-xs truncate">{item.label}</span>
-                        </Link>
-                      )}
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="right"
-                      align="center"
+            // ---- Collapsed sidebar: icons only, hover shows the name / the group's pages.
+            if (collapsed) {
+              return (
+                <Tooltip key={item.id}>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to={hasChildren ? item.children[0].path : item.path}
                       className={cn(
-                        "ml-1 px-3 py-2 rounded-lg text-white shadow-xl text-sm bg-gradient-to-r",
-                        item.color // dynamic gradient like "from-emerald-500 to-emerald-600"
+                        "flex items-center justify-center w-full h-11 rounded-lg transition-all duration-200",
+                        selfActive || childActive
+                          ? `bg-gradient-to-r ${item.color} text-white shadow-md`
+                          : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
                       )}
                     >
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium">{item.label}</span>
-
-                        {hasChildren && isExpanded && (
-                          <>
-                            {item.children.map((child) => {
-                              const isChildActive = currentPath === child.path;
-                              return (
-                                <Link
-                                  key={child.id}
-                                  to={child.path}
-                                  className={cn(
-                                    "flex items-center text-xs rounded px-2 py-1 transition-all",
-                                    isChildActive
-                                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-800 dark:text-white"
-                                      : "text-white hover:bg-gray-100 hover:text-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
-                                  )}
-                                >
-                                  • {child.label}
-                                </Link>
-                              );
-                            })}
-                          </>
-                        )}
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                ) : (
-                  <>
-                    {hasChildren ? (
-                      <button
-                        onClick={() => toggleMenu(item.id)}
-                        className={cn(
-                          "flex items-center w-full h-12 rounded-md transition-all duration-200 px-4",
-                          isActive
-                            ? `bg-gradient-to-r ${item.color} text-white shadow-lg hover:shadow-xl`
-                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            "h-4 w-4 flex-shrink-0 mr-3",
-                            isActive
-                              ? "text-white"
-                              : "text-gray-500 dark:text-gray-400"
-                          )}
-                        />
-                        <div className="flex items-center justify-between w-full min-w-0">
-                          <span className="text-xs truncate">{item.label}</span>
-                          <ChevronDown
-                            className={cn(
-                              "h-4 w-4 transform transition-transform duration-300",
-                              isExpanded && "rotate-180"
-                            )}
-                          />
-                        </div>
-                      </button>
-                    ) : (
-                      <Link
-                        to={item.path}
-                        className={cn(
-                          "flex items-center w-full h-12 rounded-md transition-all duration-200 px-4",
-                          isActive
-                            ? `bg-gradient-to-r ${item.color} text-white shadow-lg hover:shadow-xl`
-                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            "h-4 w-4 flex-shrink-0",
-                            "mr-3",
-                            isActive
-                              ? "text-white"
-                              : "text-gray-500 dark:text-gray-400"
-                          )}
-                        />
-                        {!collapsed && (
-                          <div className="flex items-center justify-between w-full min-w-0">
-                            <span className="text-xs truncate">
-                              {item.label}
-                            </span>
-                          </div>
-                        )}
-                      </Link>
-                    )}
-                    {hasChildren && isExpanded && (
-                      <div className="ml-10 mt-1 space-y-1">
+                      <Icon className="h-5 w-5" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="right"
+                    align="start"
+                    className="ml-1 p-0 rounded-lg shadow-xl bg-white border border-gray-200 text-gray-800 min-w-[190px]"
+                  >
+                    <div className={cn("px-3 py-2 text-xs font-semibold text-white rounded-t-lg bg-gradient-to-r", item.color, !hasChildren && "rounded-b-lg")}>
+                      {item.label}
+                    </div>
+                    {hasChildren && (
+                      <div className="py-1">
                         {item.children.map((child) => {
-                          const isChildActive = currentPath === child.path;
+                          const ChildIcon = child.icon;
+                          const active = isPathActive(child.path);
                           return (
                             <Link
                               key={child.id}
                               to={child.path}
                               className={cn(
-                                "flex items-center text-xs rounded px-2 py-1 transition-all",
-                                isChildActive
-                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-800 dark:text-white"
-                                  : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                                "flex items-center gap-2 px-3 py-1.5 text-xs transition-colors",
+                                active ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-600 hover:bg-gray-50"
                               )}
                             >
-                              • {child.label}
+                              {ChildIcon && <ChildIcon className="h-3.5 w-3.5 flex-shrink-0" />}
+                              {child.label}
                             </Link>
                           );
                         })}
                       </div>
                     )}
-                  </>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
+
+            // ---- Expanded sidebar: single page.
+            if (!hasChildren) {
+              return (
+                <Link
+                  key={item.id}
+                  to={item.path}
+                  className={cn(
+                    "flex items-center w-full h-11 rounded-lg px-3 transition-all duration-200",
+                    selfActive
+                      ? `bg-gradient-to-r ${item.color} text-white shadow-md`
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4 flex-shrink-0 mr-3", selfActive ? "text-white" : "text-gray-500 dark:text-gray-400")} />
+                  <span className="text-sm font-medium truncate">{item.label}</span>
+                </Link>
+              );
+            }
+
+            // ---- Expanded sidebar: group with its pages.
+            return (
+              <div key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => toggleMenu(item.id)}
+                  aria-expanded={isExpanded}
+                  className={cn(
+                    "flex items-center w-full h-11 rounded-lg px-3 transition-all duration-200",
+                    childActive
+                      ? "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "h-7 w-7 mr-2.5 -ml-1 rounded-md flex items-center justify-center flex-shrink-0",
+                      childActive ? `bg-gradient-to-r ${item.color} text-white` : "text-gray-500 dark:text-gray-400"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className={cn("text-sm truncate flex-1 text-left", childActive ? "font-semibold" : "font-medium")}>
+                    {item.label}
+                  </span>
+                  <ChevronDown
+                    className={cn("h-4 w-4 text-gray-400 transition-transform duration-200", isExpanded && "rotate-180")}
+                  />
+                </button>
+                {isExpanded && (
+                  <div className="ml-5 mt-1 mb-1 pl-3 border-l border-gray-200 dark:border-gray-700 space-y-0.5">
+                    {item.children.map((child) => {
+                      const ChildIcon = child.icon;
+                      const active = isPathActive(child.path);
+                      return (
+                        <Link
+                          key={child.id}
+                          to={child.path}
+                          className={cn(
+                            "flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] transition-all duration-150",
+                            active
+                              ? `bg-gradient-to-r ${item.color} text-white font-medium shadow-sm`
+                              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700"
+                          )}
+                        >
+                          {ChildIcon && (
+                            <ChildIcon className={cn("h-3.5 w-3.5 flex-shrink-0", active ? "text-white" : "text-gray-400")} />
+                          )}
+                          <span className="truncate">{child.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             );
