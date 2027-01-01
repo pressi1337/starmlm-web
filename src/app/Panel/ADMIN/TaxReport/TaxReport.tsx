@@ -511,10 +511,13 @@ export default function TaxReport() {
         <DataTable
           columns={Columns}
           data={data?.data ?? []}
-          pageInfo={data?.pageInfo}
-          filter={filter}
-          setFilter={setFilter}
-          enableSerial={true}
+          pageSize={filter.pageSize}
+          currentPage={filter.pageNo}
+          totalRecords={data?.pageInfo?.total_records ?? 0}
+          onPageChange={(page: any) => setFilter((prv: any) => ({ ...prv, pageNo: page }))}
+          sortBy={filter.sortBy}
+          sortDir={filter.sortDir}
+          setSort={({ key, sort }: any) => setFilter((prv: any) => ({ ...prv, sortBy: key, sortDir: sort }))}
           isLoading={loading}
           setPageSize={(pageSize: number) => {
             setFilter((prv: any) => ({ ...prv, pageNo: 1, pageSize }));
@@ -550,10 +553,13 @@ export default function TaxReport() {
             <DataTable
               columns={PaymentColumns}
               data={payData?.data ?? []}
-              pageInfo={payData?.pageInfo}
-              filter={payFilter}
-              setFilter={setPayFilter}
-              enableSerial={true}
+              pageSize={payFilter.pageSize}
+              currentPage={payFilter.pageNo}
+              totalRecords={payData?.pageInfo?.total_records ?? 0}
+              onPageChange={(page: any) => setPayFilter((prv: any) => ({ ...prv, pageNo: page }))}
+              sortBy={payFilter.sortBy}
+              sortDir={payFilter.sortDir}
+              setSort={({ key, sort }: any) => setPayFilter((prv: any) => ({ ...prv, sortBy: key, sortDir: sort }))}
               isLoading={payLoading}
               setPageSize={(pageSize: number) => {
                 setPayFilter((prv: any) => ({ ...prv, pageNo: 1, pageSize }));

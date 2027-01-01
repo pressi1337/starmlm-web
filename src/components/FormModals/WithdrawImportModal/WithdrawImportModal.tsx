@@ -23,6 +23,7 @@ type Row = {
   request_id: number | string;
   username: string | null;
   amount: number | null;
+  wallet_type?: string | null;
   current_status: string | null;
   new_status: string;
   reason: string;
@@ -286,7 +287,7 @@ export default function WithdrawImportModal({
                 <table className="min-w-full text-sm">
                   <thead className="bg-gray-50 text-gray-600">
                     <tr>
-                      {["Excel Row", "Request ID", "User", "Amount", "Current", "New", "Reason", "Result"].map((h) => (
+                      {["Excel Row", "Request ID", "User", "Type", "Amount", "Current", "New", "Reason", "Result"].map((h) => (
                         <th key={h} className="px-3 py-2 text-left font-semibold whitespace-nowrap">
                           {h}
                         </th>
@@ -299,6 +300,7 @@ export default function WithdrawImportModal({
                         <td className="px-3 py-2 text-gray-500">{row.row_number}</td>
                         <td className="px-3 py-2 font-medium">{row.request_id || "—"}</td>
                         <td className="px-3 py-2">{row.username || "—"}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{row.wallet_type || "—"}</td>
                         <td className="px-3 py-2">
                           {row.amount != null ? Number(row.amount).toFixed(2) : "—"}
                         </td>

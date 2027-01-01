@@ -105,6 +105,12 @@ const FILTER_FIELD = {
     options: OPTIONS.WITHDRAW_STATUS,
     label: "Select Status",
   },
+  WITHDRAW_WALLET_TYPE: {
+    type: "select_input",
+    name: "wallet_type",
+    options: OPTIONS.WALLET_TYPE,
+    label: "Withdrawal Type",
+  },
   FROM_DATE_WITHDRAW: {
     type: "date",
     name: "fromdate",
